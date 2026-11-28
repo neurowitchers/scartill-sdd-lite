@@ -2,7 +2,9 @@
 
 ## Goal
 
-Run a structured, human-adjudicated critique pass on a **document under critique** without any external feedback input: analyze it against authoritative and supporting inputs along explicit lenses, ask only the clarifying questions that matter, propose accept/reject-flagged findings, then consolidate the adjudicated result into residual deviations. Where `Ingest Feedback` starts from someone else's feedback, this command *originates* the critique.
+Run a structured, human-adjudicated critique pass on a **document under critique** without any external feedback input: analyze it against authoritative and supporting inputs along explicit lenses, ask only the clarifying questions that matter, propose findings for the adjudicator's verdict, then consolidate the adjudicated result into residual deviations. Where `Ingest Feedback` starts from someone else's feedback, this command *originates* the critique.
+
+**Roles.** The agent is the critic; the user is the **adjudicator** of the critic's findings. A flag here is a *verdict on the finding* ("is the critic right?"), not a decision about what the document's authors will do. That second decision belongs to the document's owner and is taken in `Ingest Feedback`, which consumes this command's output as its feedback document. This command's output is therefore a **handoff**, not a self-applying amendment list.
 
 ## Parameters
 
@@ -33,6 +35,7 @@ Seeds are consumed once per pass: on use, set `consumed: true` and stamp `consum
 ## Operating Constraints
 
 - **HUMAN ADJUDICATION**: The agent proposes; the user decides. Stop at every gate. Never set a flag on the user's behalf and never infer a decision for a `[ ]` item.
+- **VERDICT, NOT DISPOSITION**: Flags rule on the validity of a finding. They do not commit the document's authors to any action; that is decided later by `Ingest Feedback`.
 - **EVIDENCE**: Every finding cites its evidence — an anchor in `TARGET` plus the conflicting or supporting source. No uncited findings.
 - **NO TARGET EDITS**: The critique only proposes. Do not modify `TARGET` unless the user explicitly asks for amendments at Gate C.
 - **NO PADDING**: Confirm in a single sentence anything that passes scrutiny. Drop finding fields that do not apply rather than filling them.
@@ -47,17 +50,17 @@ Questions → `quest/`, critique → `critiques/`, residual deviations → `feed
 
 ## Flag Legend
 
-Same legend as `Ingest Feedback` (`sc.ingest.feedback.md`); include it verbatim at the top of the critique:
+The flag letters match those of `Ingest Feedback` (`sc.ingest.feedback.md`), but the meanings differ: here they are verdicts on the critic's own findings. Include this legend verbatim at the top of the critique:
 
 ```text
-Legend for human input blocks:
-- `[x]` - valid critique, accept;
-- `[p]` - partially valid critique (see related comment);
-- `[c]` - invalid but may need additional clarification;
-- `[a]` - requires separate brainstorming;
-- `[r]` - reject completely, no action needed
-- `[d]` - flag as deferred, carry over to next phases
-- `[ ]` - pending: awaiting user decision (default state).
+Legend for human input blocks (verdict on the finding):
+- `[x]` - confirmed: the finding is valid and the remedy is needed;
+- `[p]` - partly valid (see related comment);
+- `[c]` - the finding is unclear or under-evidenced; the critic must clarify;
+- `[a]` - valid, but the remedy requires separate brainstorming;
+- `[r]` - dismissed: not a defect, no action needed;
+- `[d]` - valid, but deferred to a later phase;
+- `[ ]` - pending: awaiting the adjudicator's verdict (default state).
 ```
 
 `[ ]` means *not yet decided*, never "disregard".
@@ -96,7 +99,7 @@ Legend for human input blocks:
 
 ### Gate B — Suggestions
 
-6. Ensure `critiques/` exists. Write `critiques/critique-<PASS>.md` with critique frontmatter (`references/frontmatter.md`, artifact type: critique): `status: new`, `target` (relative path), `target-revision` (`git log -1 --format=%H -- <path>`, blank if uncommitted). Body: title, the document under critique, inputs actually used, the questions file applied, then the Flag Legend, then the findings.
+6. Ensure `critiques/` exists. Write `critiques/critique-<PASS>.md` with critique frontmatter (`references/frontmatter.md`, artifact type: critique): `generated-by: "Critique Document"`, `generated-at`, `status: new`, `target` (relative path), `target-revision` (`git log -1 --format=%H -- <path>`, blank if uncommitted). Body: title, the document under critique, inputs actually used, the questions file applied, then the Flag Legend, then the findings.
 7. One finding per issue, addressed to the document's authors, ordered by severity then position in the target:
 
 ```text
@@ -108,7 +111,7 @@ Finding: <what is wrong, with the concrete contradiction or scenario>
 Source conflict: <PRIMARY/SECONDARY reference, section-level>
 Remedy: <the concrete change required>
 
-Accept: [ ]
+Verdict: [ ]
 > <user comment placeholder>
 ```
 
@@ -121,14 +124,19 @@ Re-read the adjudicated critique. If any `[ ]` item remains, ask the user to dec
 
 9. Ensure `feedback/` exists. Write a **forward-looking** deviations document there (`<YYYY-MM-DD>-critique-<PASS>-deviations.md`) containing only items a human must still act on or track — not a log of work done:
    - the not-accepted portion of `[p]`;
-   - `[c]` items awaiting clarification;
+   - `[c]` items awaiting the critic's clarification;
    - `[r]` items the agent still considers valid (state the reasoning once; do not relitigate);
    - `[d]` deferred items;
    - user answers that conflict with `PRIMARY`.
 
    Each as `D-NN — <title> (from CR-NN, [flag])` with **What remains open**, **Action required**, **Owner / when**. Items already tracked in the target's own open-question register need no duplicate; say so in a closing note.
 10. For each `[a]` item, ensure `tasks/` exists and create a brainstorming task from the project's task template (`templates/task-template.md`), populating task frontmatter per the schema: `generated-by: "Critique Document"`, `source` as the critique's relative path, `generated-at`, `status: not-started`.
-11. Amendments are out of scope by default. Only if the user explicitly asks, amend `TARGET` from accepted (`[x]`, valid portion of `[p]`) findings and then set the critique's `status` to `applied`. Otherwise leave the critique `status: new` and report that no amendments were applied.
+11. Set the critique's `status` to `adjudicated`.
+12. Amendments are out of scope by default. Only if the user explicitly asks, amend `TARGET` from confirmed (`[x]`, valid portion of `[p]`) findings and then set the critique's `status` to `applied`. Otherwise report that no amendments were applied and that the critique is ready to be handed to the document's authors: they run `Ingest Feedback` with it as the feedback document.
+
+## Handoff to Ingest Feedback
+
+The adjudicated critique, the deviations and the tasks are inputs for the document's owner, not a substitute for the owner's decision. `Ingest Feedback` re-extracts the findings, treats the verdicts recorded here as upstream context only, and asks the owner for fresh decisions. Do not tell the user that the critique is "ready to apply".
 
 ## Output
 
