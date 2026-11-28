@@ -68,8 +68,8 @@ skills/scartill-sdd-lite/
 
 skills/scartill-syseng-lite/
 ├── SKILL.md              # Companion systems-engineering skill definition
-├── prompts/              # Prompt templates (Ingest Feedback, Scaffold Document)
-└── templates/            # Default artifact templates (task template)
+├── prompts/              # Prompt templates (Ingest Feedback, Critique Document, Scaffold Document, Seed to Task)
+└── templates/            # Default artifact templates (task template, critique seed)
 
 docs/                     # Specification artifacts (created per-project)
 ├── seed/                 # Initial human-written seed specifications
@@ -123,6 +123,7 @@ The commands are driven by prompts in `skills/scartill-syseng-lite/prompts/`.
 | Command | Prompt | Description |
 |---------|--------|-------------|
 | **Ingest Feedback** | `sc.ingest.feedback.md` | Analyze an input feedback document against a document under critique, produce a human-adjudicated critique with per-item accept flags, then (on confirmation) consolidate the outcome into amendments, deviations, and brainstorming tasks. Parameters: the document under critique and the feedback document. |
+| **Critique Document** | `sc.critique.document.md` | Run a gated, human-adjudicated critique pass with no external feedback: analyze the target against primary/secondary inputs along explicit lenses, ask clarifying questions, propose accept-flagged findings, then emit residual deviations and brainstorming tasks. Parameters: a seed (`templates/critique-seed.md`) or the target, primary/secondary inputs, lens, pass number. |
 | **Scaffold Document** | `sc.scaffold.document.md` | Decompose a document outline into a granular, human-adjudicated task breakdown, then drive the tasks through preprocessing questions, task work, and consolidation into a first draft with a separate task-to-report mapping. Parameters: the outline file and an optional task template (defaults to `templates/task-template.md`). |
 | **Seed to Task** | `sc.seed.to.task.md` | Convert an informal seed (inline text and/or a file/directory path) into one or more structured task documents conforming to a task template. Writes directly and marks any uncovered template fields as explicit open questions. Parameters: the seed and an optional task template (defaults to `templates/task-template.md`). |
 
@@ -139,7 +140,7 @@ The commands are driven by prompts in `skills/scartill-syseng-lite/prompts/`.
 ```
 skills/scartill-syseng-lite/
 ├── SKILL.md              # Companion systems-engineering skill definition
-├── prompts/              # Ingest Feedback, Scaffold Document, Seed to Task
+├── prompts/              # Ingest Feedback, Critique Document, Scaffold Document, Seed to Task
 └── templates/            # Default task template
 ```
 

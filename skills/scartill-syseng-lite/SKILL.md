@@ -6,6 +6,7 @@ description: "Lightweight Kiro-first systems-engineering companion kit. Use for 
 # Commands
 
 - `Ingest Feedback` - analyze an input feedback document against a document under critique, produce a human-adjudicated critique with per-item accept flags, then (on confirmation) consolidate the outcome into amendments, deviations, and brainstorming tasks (prompt: `sc.ingest.feedback.md`; parameters: the document under critique and the feedback document).
+- `Critique Document` - run a gated, human-adjudicated critique pass on a document with no external feedback: analyze the target against primary/secondary inputs along explicit lenses, ask clarifying questions, propose accept-flagged findings, then (on confirmation) emit a residual-deviations document and brainstorming tasks (prompt: `sc.critique.document.md`; parameters: a seed file or the target, primary inputs, optional secondary inputs, lens, and pass number — seed template: `templates/critique-seed.md`).
 - `Scaffold Document` - decompose a document outline into a granular, human-adjudicated task breakdown, then drive the tasks through preprocessing questions, task work, and consolidation into a first draft with a separate task-to-results mapping (prompt: `sc.scaffold.document.md`; parameters: the outline file and an optional task template — defaults to `templates/task-template.md`).
 - `Seed to Task` - convert an informal seed (inline text and/or a file/directory path) into one or more structured task documents conforming to a task template, writing them directly and marking any uncovered template fields as explicit open questions (prompt: `sc.seed.to.task.md`; parameters: the seed and an optional task template — defaults to `templates/task-template.md`).
 
@@ -15,7 +16,7 @@ All prompts reside in `prompts/`. Default artifact templates reside in `template
 
 ## Workspace layout
 
-All three commands operate inside a **document workspace** — one directory per document under production (e.g. `fleet-opscon/`, `proposal-science/`). They share one canonical directory shape; this section is the single authority for it. A command creates a directory on first use (lazily), but the names, roles, and the import-only guardrail are fixed here. `Scaffold Document` additionally scaffolds the skeleton up front (its Phase 0).
+All four commands operate inside a **document workspace** — one directory per document under production (e.g. `fleet-opscon/`, `proposal-science/`). They share one canonical directory shape; this section is the single authority for it. A command creates a directory on first use (lazily), but the names, roles, and the import-only guardrail are fixed here. `Scaffold Document` additionally scaffolds the skeleton up front (its Phase 0).
 
 | Directory       | Role                                                                                     | Guardrail |
 |-----------------|------------------------------------------------------------------------------------------|-----------|
@@ -23,8 +24,8 @@ All three commands operate inside a **document workspace** — one directory per
 | `seed/`         | Informal, human-written intent documents (seeds).                                        | —         |
 | `tasks/`        | Structured task documents.                                                               | —         |
 | `task-results/` | Per-task output documents (the `Scaffold Document` work products).                       | —         |
-| `quest/`        | Preprocessing questions with answer placeholders (`Scaffold Document`).                   | —         |
-| `critiques/`    | Human-adjudicated critiques (`Ingest Feedback`).                                          | —         |
+| `quest/`        | Questions with answer placeholders (`Scaffold Document`, `Critique Document`).                   | —         |
+| `critiques/`    | Human-adjudicated critiques (`Ingest Feedback`, `Critique Document`).                                         | —         |
 | `feedback/`     | **Forward-looking** residual deviations and open actions for human consideration (open items only — not a log of work done). | —         |
 | `journal/`      | Historical "what was done" record across a task's versions/passes (optional; use when a run history is worth keeping). | —         |
 | `analysis/`     | Ad-hoc analysis / decision notes.                                                        | —         |
