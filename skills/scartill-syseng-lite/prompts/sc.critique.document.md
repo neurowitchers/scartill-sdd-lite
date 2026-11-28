@@ -19,6 +19,17 @@ Take them from a seed file if the user points to one (typically `seed/critique-<
 
 If `TARGET` or `PRIMARY` cannot be established, ask before proceeding. A seed is a hand-written intent document (`references/frontmatter.md`, artifact type: seed); if it carries `draft: true`, stop and ask the user to release it. When a seed is consumed, set `consumed: true` and stamp `consumed-at`.
 
+### Phase 0 — Seed (optional, offered when no seed was given)
+
+Critiques are typically repeated, so keep one seed per pass in `seed/critique-<PASS>.md`.
+
+- **No seed, parameters given inline:** after resolving and verifying them, offer to write `seed/critique-<PASS>.md` from `templates/critique-seed.md` (`{workspace}`, `{title}`, `{PASS}` replaced, parameters filled in). Write it with `draft: false`, since the user already supplied the values.
+- **Repeat pass:** if `seed/` already holds earlier critique seeds, offer to derive the new seed from the highest-numbered one, with `PASS` incremented and the user's changes applied. Carry over `TARGET`, `PRIMARY`, `SECONDARY`, `LENS` and `Notes`; show the user what was carried over and let them amend it. Copy only the seed, never the earlier critique's findings (see **ISOLATION**).
+- **Seed written by this step:** it is generated, so include the shared provenance block (`generated-by: "Critique Document"`, `source`: `inline` or the earlier seed's relative path, `generated-at`).
+- Never overwrite an existing seed; sequence-suffix on collision. Decline is fine: proceed with the parameters in memory.
+
+Seeds are consumed once per pass: on use, set `consumed: true` and stamp `consumed-at`. A later pass gets a new seed rather than reusing a consumed one.
+
 ## Operating Constraints
 
 - **HUMAN ADJUDICATION**: The agent proposes; the user decides. Stop at every gate. Never set a flag on the user's behalf and never infer a decision for a `[ ]` item.
