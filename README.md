@@ -170,6 +170,7 @@ A lightweight, git-friendly multi-session tracker. It records developer session 
 - **Dates in frontmatter, not filenames**: session files are named `<name>.md`; the start timestamp lives in the `Started` field.
 - **No active-session pointer**: there is no `.current_session` file. "Current session" is scoped to the running conversation (whatever it `new`-ed or `resume`-d), not shared state on disk, so it can never mislead another agent or human sharing the worktree. Multiple sessions may be `Active` in `SESSIONS.md` at once. To remember a working session id across conversations, record it in `AGENTS.md` or steering yourself.
 - **Never overwrite**: on a name collision a new session is sequence-suffixed rather than clobbering an existing file.
+- **Secrets: names, never values**: session files are committed, so they record secret names (e.g. `AWS_PROFILE`), never their values.
 
 ### File Structure
 
