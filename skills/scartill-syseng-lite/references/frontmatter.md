@@ -130,17 +130,22 @@ A critique is the structured, human-adjudicated analysis of a document under cri
 
 ```yaml
 ---
-status: new                               # new | applied
+generated-by:                             # optional; the command that originated the critique, e.g. "Critique Document"; omit for critiques written by Ingest Feedback
+generated-at:                             # optional; ISO-8601, paired with generated-by
+status: new                               # new | adjudicated | applied
 target: ../results/document.md            # relative path to the document under critique
 target-revision:                          # git commit hash of the target when the critique was written; blank if uncommitted
 ---
 ```
 
-- `status: new` on creation; set to `applied` once the accepted items have been folded into the target during consolidation.
+- `status: new` on creation; the user has not yet set (or confirmed) the flags.
+- `status: adjudicated` once the user has set every flag and confirmed. Used by `Critique Document`, whose output is a handoff to the document's authors and is not folded into the target by that command.
+- `status: applied` once the accepted items have been folded into the target during consolidation (`Ingest Feedback`, or `Critique Document` when the user explicitly asks for amendments).
 - `target` is the repository-relative path to the document under critique.
 - `target-revision` pins the target's git commit hash at critique time. Leave blank if the target is uncommitted; fill it when known.
+- `generated-by` lets a consumer recognise the critique's origin. It is informational: a consumer never infers a decision from it.
 
-The per-item acceptance flags, the flag legend, and item sourcing all live in the critique **body** (see `prompts/sc.ingest.feedback.md`).
+The per-item flags, the flag legend, and item sourcing all live in the critique **body**. The flag letters are shared, but their meaning depends on the producing command: in `Ingest Feedback` a flag is the owner's decision on an item of external feedback (`prompts/sc.ingest.feedback.md`); in `Critique Document` it is the adjudicator's verdict on the critic's own finding (`prompts/sc.critique.document.md`). Flags in an input document are never inherited as decisions by a later command.
 
 ### Brainstorm
 

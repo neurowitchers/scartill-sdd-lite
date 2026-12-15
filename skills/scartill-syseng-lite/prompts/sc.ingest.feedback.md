@@ -19,6 +19,7 @@ If either parameter is missing, ask the user before proceeding.
 - **TRACEABILITY**: Every extracted feedback item must reach a definite outcome (amended, deviation, or brainstorming task). Nothing is silently dropped.
 - **RELATIVE PATHS**: Do not use absolute paths when referencing files in generated artifacts. Use relative paths only.
 - **ISOLATION**: Do not consult other existing critique files. Each ingestion pass is analyzed independently to avoid cross-contamination.
+- **UPSTREAM FLAGS ARE NOT DECISIONS**: The feedback document may already carry flags, verdicts or comments, typically because it is the output of `Critique Document` (`generated-by: "Critique Document"`, a `Verdict:` field, or an adjudicated legend). Those are another party's judgement of the *feedback's validity*, not the document owner's decision on *what to do*. Never inherit them. Phase I and its stop gate always run in full, and every `Accept` flag starts at `[ ]`. Do not report the input as "already adjudicated" and do not skip to Phase II.
 
 ## Working Directories
 
@@ -63,6 +64,7 @@ Source: <section / line reference in the document under critique>
 
 Agent assessment:
 - Identified feedback author, if available.
+- Upstream verdict: <flag and comment copied from the feedback document, if any; omit otherwise>. Context only; it does not set `Accept`.
 - Validity: <...>.
 - Recommendation: accept | reject | defer.
 - Proposed change: <rewording / deletion / addition, if any>.
@@ -75,11 +77,11 @@ Accept: [ ]
 
 ### Phase I — Analysis
 
-1. Read the feedback document and the document under critique.
+1. Read the feedback document and the document under critique. If the feedback document already carries flags (see **UPSTREAM FLAGS ARE NOT DECISIONS**), say so in one sentence to the user, and state that the owner's decisions will still be requested.
 2. Transform the feedback into structured critique items:
    - extract granular items;
    - assign each item an ID and its source location in the document under critique;
-   - add the agent assessment (validity, recommendation accept/reject/defer, proposed change/additions).
+   - add the agent assessment (validity, recommendation accept/reject/defer, proposed change/additions). Where an upstream verdict exists, record it as context. An upstream `[r]` or `[d]` may inform the recommendation, but the item is still presented for decision.
 3. For each item, add an `Accept: [ ]` flag and a `>` comment placeholder, following the Critique Item Format.
 4. Ensure `critiques/` exists (create if necessary). Write the critique document there with the Critique Frontmatter (`status: new`, `target` set to the document under critique's relative path, `target-revision` set to the target's current git commit hash or left blank if uncommitted). If a critique file already exists, do not overwrite — create a new file with a pass/sequence suffix (e.g. `ingest-feedback-01.md`).
 5. Stop and wait for the user to set flags and comments. Do not proceed to Phase II until the user confirms the critique is adjudicated.
@@ -89,7 +91,7 @@ Accept: [ ]
 Run only after the user confirms. Re-read the adjudicated critique file. If there are open (`[ ]`) items, stop and require the user to decide.
 
 6. Amend the **document under critique** based on accepted feedback (`[x]`, and the valid portion of `[p]`). After amending, set the critique's frontmatter `status` to `applied`.
-7. Ensure `feedback/` exists. Consolidate residual items into a new deviations document there. `feedback/` is **forward-looking** — it records only open items a human still needs to consider, kept current (not a chronological log of what was done; that is journal content for an optional `journal/`). Residual items are:
+7. Ensure `feedback/` exists. Consolidate residual items into a new deviations document there. If the feedback document is a `Critique Document` output, its own `feedback/` deviations and `tasks/` items may already exist; check for files whose `source` or header names that critique, and reference the existing `D-NN` or task rather than creating a duplicate. `feedback/` is **forward-looking** — it records only open items a human still needs to consider, kept current (not a chronological log of what was done; that is journal content for an optional `journal/`). Residual items are:
    - the not-accepted portion of `[p]`;
    - `[c]` items the agent still considers worth clarifying;
    - valid critique the user rejected;

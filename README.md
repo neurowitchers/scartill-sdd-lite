@@ -46,14 +46,14 @@ The workflow is driven by prompts located in `skills/scartill-sdd-lite/prompts/`
 | **Finalize** | `sc.finalize.md` | Post-implementation tasks: updates `README.md`/docs, captures deferred items for future iterations in `docs/feedback/`, and posts product-manager guidance (shipped vs. deferred) to the PR if available. |
 | **Archive** | `sc.archive.md` | Archives documents from `docs/` older than a week to `docs/archive`, preserving structure. |
 
-### Advanced Commands (Orca-dependent)
+### Advanced Commands (adversarial handoff)
 
-These commands require the [`orca-cli`](https://www.onorca.dev/) orchestration skill and an available adversarial agent.
+These commands require an available adversarial agent. With `--auto` the lead agent calls it directly as a synchronous subagent (no Orca, no extra terminal); without `--auto` they use the [`orca-cli`](https://www.onorca.dev/) orchestration skill to run it in a separate, observable terminal.
 
 | Command | Prompt | Description |
 |---------|--------|-------------|
-| **Handoff Critique** | `sc.handoff.critique.md` | Uses Orca orchestration to launch an adversarial agent (Antigravity, via `agy`) in a new terminal to run the Critique command against the spec, then applies the resulting critique from `docs/critiques/`. Supports `--auto` to apply only 🎯 Must-Address findings automatically once the critique is ready (preserving Recommendations and Questions for human review). `--task-level` additionally critiques the saved spec plus `docs/tasks/<spec-name>/`; this second pass is reserved for Autoflow. |
-| **Handoff Code Review** | `sc.handoff.code.review.md` | Uses Orca orchestration to launch an adversarial agent (Antigravity, via `agy`) in a new terminal to run the Code Review command against the current PR/branch, then acts on the resulting review from `docs/codereviews/`. Supports `--auto` to apply CRITICAL/HIGH fixes automatically once the review is ready. |
+| **Handoff Critique** | `sc.handoff.critique.md` | Hands off to an adversarial agent (Antigravity, via `agy`) — a direct subagent call with `--auto`, an Orca terminal otherwise — to run the Critique command against the spec, then applies the resulting critique from `docs/critiques/`. Supports `--auto` to apply only 🎯 Must-Address findings automatically once the critique is ready (preserving Recommendations and Questions for human review). `--task-level` additionally critiques the saved spec plus `docs/tasks/<spec-name>/`; this second pass is reserved for Autoflow. |
+| **Handoff Code Review** | `sc.handoff.code.review.md` | Hands off to an adversarial agent (Antigravity, via `agy`) — a direct subagent call with `--auto`, an Orca terminal otherwise — to run the Code Review command against the current PR/branch, then acts on the resulting review from `docs/codereviews/`. Supports `--auto` to apply CRITICAL/HIGH fixes automatically once the review is ready. |
 | **Autoflow** | `sc.autoflow.md` | Polymorphically drives the full pipeline end-to-end and autonomously. Detects the starting state and begins at the earliest available artifact: a supplied GitHub issue (issue → seed; with `--gate-input` the issue is sanitized through Gate Input first), a filled-in brainstorm awaiting Phase 3–4 analysis (which it finalizes), a completed brainstorm with no seed (from which it derives a seed following the recommendation), seed(s) only (from which it plans a Full Spec — a hand-written seed is also sanitized through Gate Input first when `--gate-input` is set), an answered plan questionnaire in `docs/plans/` (from which it resumes planning, honoring the user's supplied answers and defaulting only the still-blank questions), or an existing Full Spec. From there it runs specification-level Handoff Critique (`--auto`), mandatory Split Tasks, an Autoflow-only task-level Handoff Critique (`--task-level --auto`, applying only Must-Address findings), Implement, Handoff Code Review (`--auto`), and Finalize, committing at each stage. Accepts an optional GitHub issue reference, an optional `--gate-input` flag (sanitizes raw-text entry points — issue or hand-written seed — a no-op on brainstorm/questionnaire/spec entries; if the gate splits the input into multiple seeds, Autoflow commits them and halts for the user to re-run per seed or explicitly plan them as one spec), and free-form user refining notes as arguments. |
 
 ---
@@ -68,8 +68,8 @@ skills/scartill-sdd-lite/
 
 skills/scartill-syseng-lite/
 ├── SKILL.md              # Companion systems-engineering skill definition
-├── prompts/              # Prompt templates (Ingest Feedback, Scaffold Document)
-└── templates/            # Default artifact templates (task template)
+├── prompts/              # Prompt templates (Ingest Feedback, Critique Document, Scaffold Document, Seed to Task)
+└── templates/            # Default artifact templates (task template, critique seed)
 
 docs/                     # Specification artifacts (created per-project)
 ├── seed/                 # Initial human-written seed specifications
@@ -123,6 +123,7 @@ The commands are driven by prompts in `skills/scartill-syseng-lite/prompts/`.
 | Command | Prompt | Description |
 |---------|--------|-------------|
 | **Ingest Feedback** | `sc.ingest.feedback.md` | Analyze an input feedback document against a document under critique, produce a human-adjudicated critique with per-item accept flags, then (on confirmation) consolidate the outcome into amendments, deviations, and brainstorming tasks. Parameters: the document under critique and the feedback document. |
+| **Critique Document** | `sc.critique.document.md` | Run a gated, human-adjudicated critique pass with no external feedback: analyze the target against primary/secondary inputs along explicit lenses, ask clarifying questions, propose accept-flagged findings, then emit residual deviations and brainstorming tasks. Parameters: a seed (`templates/critique-seed.md`) or the target, primary/secondary inputs, lens, pass number. |
 | **Scaffold Document** | `sc.scaffold.document.md` | Decompose a document outline into a granular, human-adjudicated task breakdown, then drive the tasks through preprocessing questions, task work, and consolidation into a first draft with a separate task-to-report mapping. Parameters: the outline file and an optional task template (defaults to `templates/task-template.md`). |
 | **Seed to Task** | `sc.seed.to.task.md` | Convert an informal seed (inline text and/or a file/directory path) into one or more structured task documents conforming to a task template. Writes directly and marks any uncovered template fields as explicit open questions. Parameters: the seed and an optional task template (defaults to `templates/task-template.md`). |
 
@@ -139,7 +140,7 @@ The commands are driven by prompts in `skills/scartill-syseng-lite/prompts/`.
 ```
 skills/scartill-syseng-lite/
 ├── SKILL.md              # Companion systems-engineering skill definition
-├── prompts/              # Ingest Feedback, Scaffold Document, Seed to Task
+├── prompts/              # Ingest Feedback, Critique Document, Scaffold Document, Seed to Task
 └── templates/            # Default task template
 ```
 
